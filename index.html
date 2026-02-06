@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>Health Smart Index</title>
+<style>
+body{
+  margin:0;
+  font-family:Arial, sans-serif;
+  background: linear-gradient(120deg,#2c7be5,#6dd5fa);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+}
+.container{
+  background: rgba(255,255,255,0.85);
+  padding:25px;
+  border-radius:20px;
+  width:360px;
+  box-shadow:0 10px 25px rgba(0,0,0,0.2);
+}
+h2{text-align:center;}
+label{display:block;margin-top:10px;}
+input,select,button{
+  width:100%;
+  padding:8px;
+  margin-top:5px;
+  border-radius:10px;
+  border:1px solid #ccc;
+}
+button{
+  background:#2c7be5;
+  color:white;
+  font-size:16px;
+  margin-top:15px;
+  cursor:pointer;
+}
+.result{
+  margin-top:15px;
+  padding:10px;
+  border-radius:10px;
+  background:#f1f1f1;
+}
+.lang{text-align:center;margin-bottom:10px;}
+</style>
+</head>
+
+<body>
+<div class="container">
+  <div class="lang">
+    <select id="lang">
+      <option value="ar">عربي</option>
+      <option value="en">English</option>
+    </select>
+  </div>
+
+  <h2 id="title">المؤشر الصحي الذكي</h2>
+
+  <label id="ageLabel">العمر</label>
+  <input type="number" id="age">
+
+  <label id="walkLabel">المشي (بالمتر)</label>
+  <input type="number" id="walk">
+
+  <label id="waterLabel">كمية الماء (مل)</label>
+  <input type="number" id="water">
+
+  <label id="sleepLabel">ساعات النوم</label>
+  <input type="number" id="sleep">
+
+  <button onclick="calc()">احسب</button>
+
+  <div class="result" id="result"></div>
+</div>
+
+<script>
+const ageInput = document.getElementById("age");
+const walkInput = document.getElementById("walk");
+const waterInput = document.getElementById("water");
+const sleepInput = document.getElementById("sleep");
+const result = document.getElementById("result");
+const langSelect = document.getElementById("lang");
+const title = document.getElementById("title");
+const ageLabel = document.getElementById("ageLabel");
+const walkLabel = document.getElementById("walkLabel");
+const waterLabel = document.getElementById("waterLabel");
+const sleepLabel = document.getElementById("sleepLabel");
+
+langSelect.onchange = function(){
+  if(this.value==="en"){
+    title.innerText="Smart Health Index";
+    ageLabel.innerText="Age";
+    walkLabel.innerText="Walking (meters)";
+    waterLabel.innerText="Water intake (ml)";
+    sleepLabel.innerText="Sleep hours";
+  } else {
+    title.innerText="المؤشر الصحي الذكي";
+    ageLabel.innerText="العمر";
+    walkLabel.innerText="المشي (بالمتر)";
+    waterLabel.innerText="كمية الماء (مل)";
+    sleepLabel.innerText="ساعات النوم";
+  }
+};
+
+function calc(){
+  let age = +ageInput.value;
+  let walk = +walkInput.value;
+  let water = +waterInput.value;
+  let sleep = +sleepInput.value;
+
+  // أهداف حسب العمر
+  let maxWalk = age < 18 ? 6000 : 8000;
+  let maxWater = age < 12 ? 1500 : 2000;
+  let maxSleep = age < 12 ? 9 : 8;
+
+  if(walk>maxWalk) walk=maxWalk;
+  if(water>maxWater) water=maxWater;
+  if(sleep>maxSleep) sleep=maxSleep;
+
+  let walkScore = (walk/maxWalk)*50;
+  let waterScore = (water/maxWater)*30;
+  let sleepScore = (sleep/maxSleep)*20;
+
+  let total = walkScore + waterScore + sleepScore;
+
+  let level,color;
+  if(walk===0) { level = langSelect.value==="ar"?"ضعيف جدًا":"Very Weak"; color="#e74c3c"; }
+  else if(total<50) { level = langSelect.value==="ar"?"ضعيف":"Weak"; color="#e74c3c"; }
+  else if(total<80) { level = langSelect.value==="ar"?"جيد":"Good"; color="#f1c40f"; }
+  else { level = langSelect.value==="ar"?"ممتاز":"Excellent"; color="#2ecc71"; }
+
+  result.style.display="block";
+  result.style.background=color;
+  result.innerHTML = 
+    (langSelect.value==="ar"
+      ? `النتيجة: ${total.toFixed(1)}%<br>التصنيف: ${level}`
+      : `Your Health Index: ${total.toFixed(1)}%<br>Status: ${level}`);
+
+  // نصائح دقيقة
+  let tips=[];
+  if(walk<maxWalk) tips.push(langSelect.value==="ar"?`🚶 زد المشي ${maxWalk-walk} متر`:`Walk ${maxWalk-walk} more meters`);
+  if(water<maxWater) tips.push(langSelect.value==="ar"?`💧 اشرب ${maxWater-water} مل ماء إضافية`:`Drink ${maxWater-water} ml more water`);
+  if(sleep<maxSleep) tips.push(langSelect.value==="ar"?`😴 نم ${maxSleep-sleep} ساعة إضافية`:`Sleep ${maxSleep-sleep} more hours`);
+
+  if(tips.length>0) result.innerHTML += "<br><br>"+(langSelect.value==="ar"?"نصائح:<br>":"Tips:<br>")+tips.join("<br>");
+  else result.innerHTML += "<br><br>"+(langSelect.value==="ar"?"أداء صحي ممتاز 👏":"Excellent healthy habits 👏");
+}
+</script>
+</body>
+</html>
